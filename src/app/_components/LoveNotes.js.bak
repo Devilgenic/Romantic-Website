@@ -1,0 +1,235 @@
+"use client";
+
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useCallback } from "react";
+
+// ==========================================
+// CUSTOMIZATION: Edit these love notes to your own messages
+// Each note has a message that appears when a star is clicked
+// ==========================================
+const loveNotes = [
+  {
+    id: 1,
+    message: "You are the most beautiful accident the universe ever made. 💫",
+    x: "18%",
+    y: "12%",
+  },
+  {
+    id: 2,
+    message: "I fall in love with you a little more every single day. 🌙",
+    x: "72%",
+    y: "8%",
+  },
+  {
+    id: 3,
+    message:
+      "Your art makes the world more beautiful. But you? You make MY world more beautiful. 🎨",
+    x: "45%",
+    y: "28%",
+  },
+  {
+    id: 4,
+    message:
+      "If I could paint, I'd paint every sunrise I've ever seen with you. ☀️",
+    x: "20%",
+    y: "48%",
+  },
+  {
+    id: 5,
+    message: "You don't just create art. You ARE art. Living, breathing art. 🦋",
+    x: "70%",
+    y: "42%",
+  },
+  {
+    id: 6,
+    message:
+      "Every love story is beautiful, but ours? Ours is my favorite. ❤️",
+    x: "80%",
+    y: "62%",
+  },
+  {
+    id: 7,
+    message:
+      "Thank you for making my monochrome life a vibrant masterpiece. 🌈",
+    x: "15%",
+    y: "72%",
+  },
+  {
+    id: 8,
+    message: "In a gallery of 8 billion people, my eyes always find you. 👁️✨",
+    x: "50%",
+    y: "82%",
+  },
+];
+
+function StarIcon({ isRevealed }) {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill={isRevealed ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+  );
+}
+
+export default function LoveNotes() {
+  const [revealedNotes, setRevealedNotes] = useState(new Set());
+  const [activeNote, setActiveNote] = useState(null);
+
+  const toggleNote = useCallback(
+    (id) => {
+      const newRevealed = new Set(revealedNotes);
+      if (activeNote === id) {
+        setActiveNote(null);
+      } else {
+        newRevealed.add(id);
+        setRevealedNotes(newRevealed);
+        setActiveNote(id);
+      }
+    },
+    [revealedNotes, activeNote]
+  );
+
+  const activeNoteData = loveNotes.find((n) => n.id === activeNote);
+
+  return (
+    <section id="love-notes" className="relative py-32 md:py-40">
+      <div className="section-container">
+        <motion.p
+          className="font-handwritten text-accent-secondary text-xl md:text-2xl mb-4 text-center"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8 }}
+        >
+          Secrets in the Stars
+        </motion.p>
+
+        <motion.h2
+          className="font-heading text-3xl md:text-5xl font-bold mb-6 text-center text-gradient"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+        >
+          Hidden Love Notes
+        </motion.h2>
+
+        <motion.p
+          className="font-elegant text-text-secondary text-lg md:text-xl italic text-center max-w-lg mx-auto mb-8"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+        >
+          Tap the glowing stars to discover hidden messages written just for you.
+        </motion.p>
+
+        {/* Progress counter */}
+        <motion.div
+          className="text-center mb-12"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+        >
+          <span className="font-handwritten text-accent-primary text-lg">
+            {revealedNotes.size} / {loveNotes.length} notes discovered
+          </span>
+        </motion.div>
+
+        {/* Star field */}
+        <div className="relative w-full h-[400px] md:h-[500px]">
+          {loveNotes.map((note, index) => (
+            <motion.button
+              key={note.id}
+              className={`absolute cursor-pointer transition-colors duration-300 ${
+                revealedNotes.has(note.id)
+                  ? "text-accent-gold"
+                  : "text-accent-primary/60 hover:text-accent-primary"
+              }`}
+              style={{
+                left: note.x,
+                top: note.y,
+                transform: "translate(-50%, -50%)",
+              }}
+              onClick={() => toggleNote(note.id)}
+              initial={{ opacity: 0, scale: 0 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              whileHover={{ scale: 1.3 }}
+              whileTap={{ scale: 0.9 }}
+              animate={
+                !revealedNotes.has(note.id)
+                  ? {
+                      y: [0, -8, 0],
+                      opacity: [0.6, 1, 0.6],
+                    }
+                  : {}
+              }
+              transition={{
+                duration: 0.6,
+                delay: 0.1 * index,
+                type: "spring",
+                stiffness: 200,
+                y: {
+                  repeat: revealedNotes.has(note.id) ? 0 : Infinity,
+                  duration: 3 + index * 0.5,
+                  ease: "easeInOut",
+                },
+                opacity: {
+                  repeat: revealedNotes.has(note.id) ? 0 : Infinity,
+                  duration: 3 + index * 0.5,
+                  ease: "easeInOut",
+                },
+              }}
+              aria-label={`Love note ${note.id}`}
+            >
+              <div className="relative">
+                <StarIcon isRevealed={revealedNotes.has(note.id)} />
+                {/* Star glow */}
+                <div
+                  className="absolute inset-0 rounded-full blur-md pointer-events-none"
+                  style={{
+                    background: revealedNotes.has(note.id)
+                      ? "rgba(255, 215, 0, 0.3)"
+                      : "rgba(196, 160, 255, 0.2)",
+                  }}
+                />
+              </div>
+            </motion.button>
+          ))}
+        </div>
+
+        {/* Revealed note message */}
+        <AnimatePresence mode="wait">
+          {activeNoteData && (
+            <motion.div
+              key={activeNote}
+              className="glass-card max-w-lg mx-auto p-8 text-center mt-8"
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              transition={{ duration: 0.4 }}
+              style={{
+                boxShadow: "0 0 50px rgba(255, 215, 0, 0.15)",
+                borderColor: "rgba(255, 215, 0, 0.2)",
+              }}
+            >
+              <p className="font-elegant text-xl md:text-2xl text-foreground leading-relaxed italic">
+                &ldquo;{activeNoteData.message}&rdquo;
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}

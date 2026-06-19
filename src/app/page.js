@@ -1,65 +1,84 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import IntroFlow from "./_components/IntroFlow";
+import HeroSection from "./_components/HeroSection";
+import SectionDivider from "./_components/SectionDivider";
+import CursorSparkle from "./_components/CursorSparkle";
+import VibeButton from "./_components/VibeButton";
+
+// Dynamic imports for performance — load heavier sections lazily
+const StarBackground = dynamic(
+  () => import("./_components/StarBackground"),
+  { ssr: false }
+);
+const PortraitSection = dynamic(
+  () => import("./_components/PortraitSection")
+);
+const FriendshipCards = dynamic(
+  () => import("./_components/FriendshipCards")
+);
+const LoveNotes = dynamic(
+  () => import("./_components/LoveNotes")
+);
+const FinalMessage = dynamic(
+  () => import("./_components/FinalMessage")
+);
+const EndingSection = dynamic(
+  () => import("./_components/EndingSection"),
+  { ssr: false }
+);
 
 export default function Home() {
+  const [introComplete, setIntroComplete] = useState(false);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="relative">
+      {/* Cursor sparkle trail — desktop only */}
+      <CursorSparkle />
+
+      {/* Floating vibe button — bottom right */}
+      <VibeButton />
+
+      {/* Intro flow overlay — shows until she clicks through */}
+      {!introComplete && (
+        <IntroFlow onComplete={() => setIntroComplete(true)} />
+      )}
+
+      {/* Animated star & paint stroke background */}
+      <StarBackground />
+
+      {/* Content sections */}
+      <div className="relative z-10">
+        {/* 1. Hero Section */}
+        <HeroSection />
+
+        <SectionDivider />
+
+        {/* 2. Portrait Section — Photo reveal */}
+        <PortraitSection />
+
+        <SectionDivider />
+
+        {/* 3. Friendship Cards — Interactive romantic message cards */}
+        <FriendshipCards />
+
+        <SectionDivider />
+
+        {/* 4. Hidden Love Notes */}
+        <LoveNotes />
+
+        <SectionDivider />
+
+        {/* 5. Final Emotional Section */}
+        <FinalMessage />
+
+        <SectionDivider />
+
+        {/* 6. Ending Section */}
+        <EndingSection />
+      </div>
+    </main>
   );
 }
